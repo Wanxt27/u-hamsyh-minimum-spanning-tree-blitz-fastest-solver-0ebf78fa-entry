@@ -8,26 +8,20 @@ def main():
     cid = os.path.basename(src)[:-3]
     with open(src, "rb") as fh:
         raw = fh.read()
-    nums = raw.split()
-    n = int(nums[0])
-    m = int(nums[1]) if len(nums) > 1 else 0
-    edges = []
-    ap = edges.append
-    k = 2
-    for _ in range(m):
-        u = int(nums[k])
-        v = int(nums[k + 1])
-        w = int(nums[k + 2])
-        k += 3
-        if u != v:
-            ap((w, u, v))
-    edges.sort()
+    nums = list(map(int, raw.split()))
+    n = nums[0]
+    m = nums[1] if len(nums) > 1 else 0
+    vals = nums[2:]
+    # edges as (w, u, v) via sliced zips: no per-edge Python loop at parse time
+    edges = sorted(zip(vals[2::3], vals[0::3], vals[1::3]))
     parent = list(range(n))
     size = [1] * n
     total = 0
     taken = 0
     need = n - 1
     for w, u, v in edges:
+        if u == v:
+            continue
         # find root of u with path halving
         while parent[u] != u:
             parent[u] = parent[parent[u]]
